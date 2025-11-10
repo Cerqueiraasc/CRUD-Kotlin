@@ -1,0 +1,41 @@
+### Define a URL base para todos os testes
+@host = http://localhost:8080
+
+### 1. CREATE: Criar um novo produto
+# Esta requisição cria um produto e salva o ID dele em uma variável "created_id"
+POST {{host}}/api/produtos
+Content-Type: application/json
+
+{
+  "nome": "Teclado Mecânico",
+  "preco": 350.0
+}
+
+> {% client.global.set("created_id", response.body.id); %}
+
+### 2. READ: Buscar todos os produtos
+GET {{host}}/api/produtos
+
+### 3. READ: Buscar o produto que acabamos de criar
+# Usa a variável "created_id" que foi salva no passo 1
+GET {{host}}/api/produtos/{{created_id}}
+
+### 4. UPDATE: Atualizar o produto que acabamos de criar
+# Também usa a variável "created_id"
+PUT {{host}}/api/produtos/{{created_id}}
+Content-Type: application/json
+
+{
+  "nome": "Teclado Mecânico (Com RGB)",
+  "preco": 425.0
+}
+
+### 5. DELETE: Deletar o produto que acabamos de criar
+DELETE {{host}}/api/produtos/{{created_id}}
+
+### 6. READ (Teste 404): Tentar buscar o produto que acabamos de deletar
+# Esta requisição DEVE retornar 404
+GET {{host}}/api/produtos/{{created_id}}
+
+### 7. READ (Teste 404): Tentar buscar um ID fixo que não existe
+GET {{host}}/api/produtos/9999
